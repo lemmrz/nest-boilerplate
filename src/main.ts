@@ -26,7 +26,7 @@ async function bootstrap() {
 
   SwaggerModule.setup('api', app, documentFactory);
 
-  await app.listen(process.env.PORT ?? 42069);
+  await app.listen(process.env.APP_PORT ?? 42069);
 }
 
 void bootstrap();

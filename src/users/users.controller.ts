@@ -19,6 +19,9 @@ import {
   ApiTags,
   ApiOkResponse,
 } from '@nestjs/swagger';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
+import { GetAllUsersQuery } from './cqrs/queries/get-all-users/get-all-users.query';
+import { CreateUserCommand } from './cqrs/commands/create-user/create-user.command';
 
 @ApiTags('users')
 @Controller('users')
@@ -26,6 +29,8 @@ export class UsersController {
   constructor(
     private readonly usersService: UsersService,
     private readonly config: TypedConfigService,
+    private readonly queryBus: QueryBus,
+    private readonly commandBus: CommandBus,
   ) {}
 
   @Post()
@@ -33,7 +38,7 @@ export class UsersController {
   @ApiCreatedResponse({ description: 'User created', type: CreateUserDto })
   @HttpCode(HttpStatus.CREATED)
   create(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
+    return this.commandBus.execute(new CreateUserCommand(createUserDto));
   }
 
   @Get()
@@ -44,7 +49,7 @@ export class UsersController {
     isArray: true,
   })
   findAll() {
-    return this.usersService.findAll();
+    return this.queryBus.execute(new GetAllUsersQuery());
   }
 
   @Get(':id')

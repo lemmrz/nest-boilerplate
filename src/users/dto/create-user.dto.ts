@@ -22,4 +22,4 @@ export class CreateUserDto {
   @IsNotEmpty()
   @Length(5, 128)
   email: string;
-};
+}
